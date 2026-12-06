@@ -1,6 +1,6 @@
 # ICAura — MQTT
 
-Інструкція з налаштування та роботи з MQTT.
+Інструкція з налаштування та роботи з MQTT для прошивки **ICAura 2.5.1** (ESP32 і ESP32-S3).
 
 - [1. Що це](#1-що-це)
 - [2. Налаштування](#2-налаштування-вкладка-mqtt)
@@ -106,7 +106,7 @@ Retain (якщо увімкнено) діє на `state`, `settings` і `sensors
 
 | Поле | Опис |
 |---|---|
-| `vbms_mode` | `off` / `charge` / `full` / `force` (вимкнено / заряд / повна / примусовий заряд) |
+| `vbms_mode` | `off` / `charge` / `full` / `force` / `boost` (вимкнено / заряд / повна / примусовий заряд / прискорений заряд, з версії 2.5.4) |
 | `vbms_ah` | Спожито від останньої повної АКБ, Ач |
 | `vbms_soc` | SOC за лічильником, % (у режимі `full`; під час заряду — коли залишок відомий) |
 
@@ -117,6 +117,18 @@ Retain (якщо увімкнено) діє на `state`, `settings` і `sensors
 | `nc_mode` | `off` вимкнено · `notime` немає часу NTP · `nosoc` немає SOC · `day` день · `res` денний резерв · `wait` ніч: очікування · `chg` ніч: заряд · `done` ніч: ціль досягнуто |
 | `nc_target` | Ціль цієї ночі, % (100, якщо за графіком відключень є відключення найближчої доби) |
 | `nc_soc` | SOC, за яким працює патч, % |
+
+**Уточнений струм АКБ** (з версії 2.5.4) — лише коли корекцію увімкнено в «Патчах» і вона зараз рахується
+(система АКБ визначена, дані свіжі)
+
+| Поле | Опис |
+|---|---|
+| `battery_current_cor` | Уточнений струм АКБ, А, у тому ж знаку, що `battery_current` (зазвичай + розряд, − заряд; з «інвертувати знак» у віртуальній BMS — навпаки) |
+| `battery_power_cor` | Уточнена потужність АКБ, Вт, у тому ж знаку, що `battery_current_cor` і `battery_power` (зазвичай + розряд, − заряд) |
+| `bc_mode` | Режим розрахунку: `A` без мережі й PV · `B` PV без мережі · `C` мережа |
+
+Сирі `battery_current` і `battery_power` з інвертора лишаються як були. Уточнене значення враховує мертву зону датчика
+на малому розряді, заниження заряду і фантомні імпульси заряду на повній АКБ.
 
 Перевірка:
 
@@ -299,6 +311,8 @@ Thing mqtt:topic:icaura:inv (mqtt:broker:icaura) {
     Type number : cbmsGpb   [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.cbms_gpb",
                               commandTopic="icaura/a1b2c3d4e5f6/set/cbms_gpb" ]
     Type string : ncMode    [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.nc_mode" ]
+    Type number : batCurCor [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.battery_current_cor" ]
+    Type number : batPwCor  [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.battery_power_cor" ]
     Type number : ncTarget  [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.nc_target",
                               commandTopic="icaura/a1b2c3d4e5f6/set/night_target" ]
     Type string : online    [ stateTopic="icaura/a1b2c3d4e5f6/status" ]
@@ -306,7 +320,7 @@ Thing mqtt:topic:icaura:inv (mqtt:broker:icaura) {
 }
 ```
 
-Поля `nc_*`, `vbms_*` і `cbms_soc` є в `state` лише коли відповідний патч увімкнено (або BMS на зв'язку),
+Поля `nc_*`, `vbms_*`, `cbms_soc`, `battery_current_cor`, `battery_power_cor` і `bc_mode` є в `state` лише коли відповідний патч увімкнено (або BMS на зв'язку),
 інакше JSONPATH не знайде поле і канал не оновиться.
 
 Замініть `icaura/a1b2c3d4e5f6` на ваш базовий топік — він показаний у вкладці MQTT. Назви датчиків дивіться у `<топік>/state`.
