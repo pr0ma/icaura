@@ -5,15 +5,15 @@
 
 Прямі посилання на поточну прошивку
 
-Перше встановлення https://github.com/pr0ma/icaura/raw/refs/heads/main/SetupICAura_2_5_5.bin
+Перше встановлення https://github.com/pr0ma/icaura/raw/refs/heads/main/SetupICAura_2_5_6.bin
 
-Оновлення https://github.com/pr0ma/icaura/raw/refs/heads/main/UpdateICAura_2_5_5.bin
+Оновлення https://github.com/pr0ma/icaura/raw/refs/heads/main/UpdateICAura_2_5_6.bin
 
 **Для ESP32-S3 Zero** (окрема збірка):
 
-Перше встановлення https://github.com/pr0ma/icaura/raw/refs/heads/main/SetupICAura_S3_2_5_5.bin
+Перше встановлення https://github.com/pr0ma/icaura/raw/refs/heads/main/SetupICAura_S3_2_5_6.bin
 
-Оновлення https://github.com/pr0ma/icaura/raw/refs/heads/main/UpdateICAura_S3_2_5_5.bin
+Оновлення https://github.com/pr0ma/icaura/raw/refs/heads/main/UpdateICAura_S3_2_5_6.bin
 
 **Для інверторів Felicity Solar IVEM** (окрема збірка ICAura-Felicity, схема підключення [нижче](#-схема-підключення-інверторів-felicity-solar-ivem)):
 
@@ -51,6 +51,7 @@
 * ECGSOLAX ECG-HVM6.5K-48V
 * ECGSOLAX ECG-HVM5K-24V
 * SunSwift SYP 5кВт 24V
+* Anern FGI-P6500 (6.5 kW, 48V)
   
 💡 *Якщо нижня частина вашого інвертора виглядає схожим чином, скоріш за все, він сумісний з ICAura.*
 <img width="887" height="289" alt="JSDSolar clone bottom" src="https://github.com/user-attachments/assets/704fab12-1536-429e-a669-387edbf5adac" />
