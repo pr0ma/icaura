@@ -1,6 +1,6 @@
 # ICAura — MQTT
 
-Інструкція з налаштування та роботи з MQTT для прошивки **ICAura 2.5.5** (ESP32 і ESP32-S3).
+Інструкція з налаштування та роботи з MQTT для прошивки **ICAura 2.5.6** (ESP32 і ESP32-S3).
 
 - [1. Що це](#1-що-це)
 - [2. Налаштування](#2-налаштування-вкладка-mqtt)
@@ -92,6 +92,12 @@ Retain (якщо увімкнено) діє на `state`, `settings` і `sensors
 **Датчики** — за назвами (`grid_voltage`, `grid_power`, `battery_soc`, `pv1_power` тощо).
 Датчик, який ще не прочитано або який не відповідає, у JSON відсутній.
 
+**Середнє навантаження** (з версії 2.5.6) — з'являється через ~5 хв після старту
+
+| Поле | Опис |
+|---|---|
+| `load_power_avg_1h` | Середнє навантаження за останню годину, Вт (ціле; поки після старту не минула година — середнє за наявні хвилини) |
+
 **Патч «CAN/UART BMS»** — є завжди
 
 | Поле | Опис |
@@ -106,9 +112,12 @@ Retain (якщо увімкнено) діє на `state`, `settings` і `sensors
 
 | Поле | Опис |
 |---|---|
-| `vbms_mode` | `off` / `charge` / `full` / `force` / `boost` (вимкнено / заряд / повна / примусовий заряд / прискорений заряд, з версії 2.5.4) |
+| `vbms_mode` | `off` / `charge` / `full` / `force` / `boost` (вимкнено / заряд / повна / примусовий заряд / прискорений заряд, з версії 2.5.4). З версії 2.5.6 `off` лише коли автоматика справді нічого не робить: призупинена справжньою BMS по CAN/UART (без `vbms_err`) або не може працювати (з `vbms_err`) |
+| `vbms_err` | З версії 2.5.6, лише разом з `vbms_mode` = `off`: причина, чому автоматика не може працювати (недостатній рівень доступу або режим налаштування; система АКБ 24/48 В ще не визначена; свинцевий/рідинний тип АКБ з фіксованими bulk і float) |
 | `vbms_ah` | Спожито від останньої повної АКБ, Ач |
 | `vbms_soc` | SOC за лічильником, % (у режимі `full`; під час заряду — коли залишок відомий) |
+
+У першу хвилину після старту режим визначається так само, як на сторінці (з версії 2.5.6). Поля `vbms_ah` і `vbms_soc` відсутні, коли `vbms_mode` = `off`.
 
 **Час роботи від АКБ** (з версії 2.5.4) — лише коли час можна оцінити (відома ємність: BMS, віртуальна BMS або «Нічний заряд»,
 і потужність АКБ ≥ 50 Вт, усереднена за ~30 хв)
@@ -321,6 +330,8 @@ Thing mqtt:topic:icaura:inv (mqtt:broker:icaura) {
     Type string : ncMode    [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.nc_mode" ]
     Type number : batCurCor [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.battery_current_cor" ]
     Type number : batPwCor  [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.battery_power_cor" ]
+    Type number : loadAvg1h [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.load_power_avg_1h" ]
+    Type string : vbmsErr   [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.vbms_err" ]
     Type number : ncTarget  [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.nc_target",
                               commandTopic="icaura/a1b2c3d4e5f6/set/night_target" ]
     Type string : online    [ stateTopic="icaura/a1b2c3d4e5f6/status" ]
@@ -328,7 +339,7 @@ Thing mqtt:topic:icaura:inv (mqtt:broker:icaura) {
 }
 ```
 
-Поля `nc_*`, `vbms_*`, `cbms_soc`, `battery_current_cor`, `battery_power_cor` і `bc_mode` є в `state` лише коли відповідний патч увімкнено (або BMS на зв'язку),
+Поля `nc_*`, `vbms_*`, `cbms_soc`, `battery_current_cor`, `battery_power_cor`, `bc_mode`, `battery_time_*` і `load_power_avg_1h` є в `state` лише коли відповідний патч увімкнено (або BMS на зв'язку, або вже є дані),
 інакше JSONPATH не знайде поле і канал не оновиться.
 
 Замініть `icaura/a1b2c3d4e5f6` на ваш базовий топік — він показаний у вкладці MQTT. Назви датчиків дивіться у `<топік>/state`.
