@@ -1,6 +1,6 @@
 # ICAura — MQTT
 
-Інструкція з налаштування та роботи з MQTT для прошивки **ICAura 2.5.6** (ESP32 і ESP32-S3).
+Інструкція з налаштування та роботи з MQTT для прошивки **ICAura 2.5.7** (ESP32 і ESP32-S3).
 
 - [1. Що це](#1-що-це)
 - [2. Налаштування](#2-налаштування-вкладка-mqtt)
@@ -97,6 +97,15 @@ Retain (якщо увімкнено) діє на `state`, `settings` і `sensors
 | Поле | Опис |
 |---|---|
 | `load_power_avg_1h` | Середнє навантаження за останню годину, Вт (ціле; поки після старту не минула година — середнє за наявні хвилини) |
+
+**Активний струм мережі** (з версії 2.5.7)
+
+| Поле | Опис |
+|---|---|
+| `grid_current_act` | Активний струм мережі, А (2 знаки) = \|`grid_power`\| / `grid_voltage`. У `grid_current` інвертор віддає повний струм, і на холостому ходу це майже весь реактивний струм його вхідного фільтра (~1,3 А при 0 Вт) |
+| `line_grid_current_act` | Те саме для `line_grid_current` (рахується з `line_grid_power`, крок 10 Вт) |
+
+Поля відсутні, поки потужність чи напруга мережі не прочитані або напруга нижча за 100 В. `grid_current` і `line_grid_current` лишаються як були.
 
 **Патч «CAN/UART BMS»** — є завжди
 
@@ -200,7 +209,7 @@ mosquitto_pub -h 192.168.1.10 -t icaura/a1b2c3d4e5f6/set/ac_charge_current -m 30
 >
 > | Патч | Які налаштування змінює |
 > |---|---|
-> | Віртуальна BMS | `bat_bulk_volt`, `bat_float_volt`; з перемиканням пріоритету — `output_priority_select` |
+> | Віртуальна BMS | `bat_bulk_volt`, `bat_float_volt`; `charging_priority_select` (перемикання пріоритету заряду, з версії 2.5.7, увімкнено за замовчуванням); з перемиканням пріоритету виходу — `output_priority_select` |
 > | CAN/UART BMS | `output_priority_select` (коли BMS на зв'язку) |
 > | Нічний заряд | `output_priority_select`, `charging_priority_select`, `ac_charge_current` (струм лише на час нічного заряду; після ночі повертає попередній) |
 >
@@ -330,6 +339,7 @@ Thing mqtt:topic:icaura:inv (mqtt:broker:icaura) {
     Type string : ncMode    [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.nc_mode" ]
     Type number : batCurCor [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.battery_current_cor" ]
     Type number : batPwCor  [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.battery_power_cor" ]
+    Type number : gridCurAct [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.grid_current_act" ]
     Type number : loadAvg1h [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.load_power_avg_1h" ]
     Type string : vbmsErr   [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.vbms_err" ]
     Type number : ncTarget  [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.nc_target",
@@ -339,7 +349,7 @@ Thing mqtt:topic:icaura:inv (mqtt:broker:icaura) {
 }
 ```
 
-Поля `nc_*`, `vbms_*`, `cbms_soc`, `battery_current_cor`, `battery_power_cor`, `bc_mode`, `battery_time_*` і `load_power_avg_1h` є в `state` лише коли відповідний патч увімкнено (або BMS на зв'язку, або вже є дані),
+Поля `nc_*`, `vbms_*`, `cbms_soc`, `battery_current_cor`, `battery_power_cor`, `bc_mode`, `battery_time_*`, `load_power_avg_1h` і `grid_current_act` є в `state` лише коли відповідний патч увімкнено (або BMS на зв'язку, або вже є дані),
 інакше JSONPATH не знайде поле і канал не оновиться.
 
 Замініть `icaura/a1b2c3d4e5f6` на ваш базовий топік — він показаний у вкладці MQTT. Назви датчиків дивіться у `<топік>/state`.
