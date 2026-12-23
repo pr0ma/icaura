@@ -1,6 +1,6 @@
 # ICAura — MQTT
 
-Інструкція з налаштування та роботи з MQTT для прошивки **ICAura 2.5.8** (ESP32 і ESP32-S3).
+Інструкція з налаштування та роботи з MQTT для прошивки **ICAura 2.5.9** (ESP32 і ESP32-S3).
 
 - [1. Що це](#1-що-це)
 - [2. Налаштування](#2-налаштування-вкладка-mqtt)
@@ -90,10 +90,13 @@ Retain (якщо увімкнено) діє на `state`, `settings` і `sensors
 | `battery_voltage`, `battery_current`, `battery_soc`, `battery_power` | АКБ: В, А, %, Вт |
 | `grid_voltage`, `grid_power` | Мережа: В, Вт |
 | `pv1_power`, `pv2_power` | PV, Вт |
+| `pv_power` | Сумарна потужність PV, Вт: PV1 + PV2 на інверторах з двома входами (FGI-S12000), PV1 на решті (з версії 2.5.9) |
+| `pv1_voltage`, `pv1_current`, `pv2_voltage`, `pv2_current` | Напруга (В) і струм (А) PV1 і PV2 (з версії 2.5.9) |
 | `output_active_power`, `load_percentage` | Вихід інвертора: Вт, % навантаження |
 | `battery_current_cor`, `battery_power_cor`, `bc_mode` | Уточнений струм АКБ — лише коли корекція працює (як у `state`) |
 
-Свіжі кожні 5 с: АКБ, `grid_power`, `pv1_power`, `output_active_power`. `grid_voltage`, `pv2_power`, `load_percentage` оновлюються
+Свіжі кожні 5 с: АКБ, `grid_power`, `pv1_power`, `pv1_voltage`, `pv1_current`, `output_active_power`; на інверторах з двома входами PV
+(FGI-S12000) також `pv2_power`, `pv2_voltage`, `pv2_current`. `grid_voltage`, `load_percentage` (і PV2 на інших моделях) оновлюються
 разом із повним циклом опитування (~20 с). Для історії (persistence, recorder) краще брати `state`, а `live` — для відображення.
 
 ### Поля `<топік>/state`
@@ -109,6 +112,12 @@ Retain (якщо увімкнено) діє на `state`, `settings` і `sensors
 
 **Датчики** — за назвами (`grid_voltage`, `grid_power`, `battery_soc`, `pv1_power` тощо).
 Датчик, який ще не прочитано або який не відповідає, у JSON відсутній.
+
+**Сумарна потужність PV** (з версії 2.5.9)
+
+| Поле | Опис |
+|---|---|
+| `pv_power` | PV1 + PV2 на інверторах з двома входами PV (FGI-S12000), PV1 на решті, Вт. Те саме значення показує схема «Енергія» |
 
 **Середнє навантаження** (з версії 2.5.6) — з'являється через ~5 хв після старту
 
@@ -244,14 +253,14 @@ mosquitto_pub -h 192.168.1.10 -t icaura/a1b2c3d4e5f6/set/ac_charge_current -m 30
 | Режим роботи | `operating_mode_select` | 0 APP, 1 UPS, 2 GEN |
 | Пріоритет заряду | `charging_priority_select` | 0 PNG, 1 OPV, 2 PVF |
 | Тип АКБ | `battery_type_select` | 0 AGM, 1 Flooded, 2 Li, 3 LiFePO4, 4 User |
-| Струм заряду від мережі (меню 06) | `ac_charge_current` | **Ампери**, 2..120 (5 кВт / 24 В, 5KU: 2..160); для VMH6KU лише 2, 10, 20 … 120 |
-| Макс. загальний струм заряду (меню 07) | `max_charge_current_index` | **Індекс**: 0 = 2 А, 1 = 10 А, 2 = 20 А … 12 = 120 А (5KU: до 16 = 160 А) |
-| Макс. струм розряду (меню 61) | `max_discharge_current_index` | Індекс 0…36 = 10…190 А, крок 5 А |
+| Струм заряду від мережі (меню 06) | `ac_charge_current` | **Ампери**, 2..120 (5 кВт / 24 В, 5KU: 2..160); для VMH6KU лише 2, 10, 20 … 120; для FGI-S12000 лише 2, 10, 20 … 160 |
+| Макс. загальний струм заряду (меню 07) | `max_charge_current_index` | **Індекс**: 0 = 2 А, 1 = 10 А, 2 = 20 А … 12 = 120 А (5KU: до 16 = 160 А; FGI-S12000: 1…16 = 10…160 А) |
+| Макс. струм розряду (меню 61) | `max_discharge_current_index` | Індекс 0…36 = 10…190 А, крок 5 А (FGI-S12000: 0…42 = 10…220 А) |
 | Напруги АКБ, В | `bat_low_volt_alert`, `bat_shutdown_volt`, `bat_bulk_volt`, `bat_float_volt`, `bat_to_ac_voltage`, `equalization_voltage` | Межі за системою і типом АКБ |
 | Мережа, В | `grid_low_voltage`, `grid_high_voltage` | 90..200, 200..280 |
 | Вихід | `output_voltage_select`, `output_freq_select` | 1 = 220, 2 = 230, 3 = 240 В; 0 = 50, 1 = 60 Гц |
 | Подвійний вихід | `dual_output_cutoff_voltage`, `dual_output_mode` | В; 5..900 хв, 65521 = вимкнено, 65522 = без обмеження |
-| Подача в мережу | `feeder_function_select`, `feeder_power_limit_kw` | 0 OFF, 1 INT, 2 MET; 0..12 кВт |
+| Подача в мережу | `feeder_function_select`, `feeder_power_limit_kw` | 0 OFF, 1 INT, 2 MET; 0..12 кВт (FGI-S12000: крок 0,5 кВт) |
 | BMS | `bms_protocol_select`, `bms_id_select`, `bms_shutdown_soc`, `bms_poweroff_soc`, `bms_switch_to_ac_soc` | 0..6; SOC %, 65521 = вимкнено |
 | Дистанційне керування | `remote_power_control`, `turn_off_charging` | 0 вимк., 1 ON, 2 OFF; 0/1 |
 | PV | `pv_parallel_mode` | 0 два MPPT, 1 один MPPT |
@@ -348,6 +357,7 @@ Bridge mqtt:broker:icaura [ host="192.168.1.10", port=1883 ]
 Thing mqtt:topic:icaura:inv (mqtt:broker:icaura) {
   Channels:
     Type number : gridPower [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.grid_power" ]
+    Type number : pvPower   [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.pv_power" ]
     Type number : outPrio   [ stateTopic="icaura/a1b2c3d4e5f6/settings", transformationPattern="JSONPATH:$.output_priority_select",
                               commandTopic="icaura/a1b2c3d4e5f6/set/output_priority_select" ]
     Type switch : cbmsOn    [ stateTopic="icaura/a1b2c3d4e5f6/state", transformationPattern="JSONPATH:$.cbms_on",
