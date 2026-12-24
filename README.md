@@ -257,7 +257,6 @@ ICAura підтримує плату **ESP32-S3 Zero**. Вона маленьк�
 | 5 | RX | `TX` адаптера |
 | 6 | GPIO0 | на GND **до** подачі живлення (режим прошивання) |
 
-Розпіновка — за описом проєкту [ESPHome_JSDSolar_inverter](https://github.com/GamesterUnknown/ESPHome_JSDSolar_inverter). Звірте її з написами на своїй платі.
 
 #### Порядок дій
 
