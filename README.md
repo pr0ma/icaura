@@ -5,15 +5,15 @@
 
 Прямі посилання на поточну прошивку
 
-Перше встановлення https://github.com/pr0ma/icaura/raw/refs/heads/main/SetupICAura_2_6_1.bin
+Перше встановлення https://github.com/pr0ma/icaura/raw/refs/heads/main/SetupICAura_2_6_2.bin
 
-Оновлення https://github.com/pr0ma/icaura/raw/refs/heads/main/UpdateICAura_2_6_1.bin
+Оновлення https://github.com/pr0ma/icaura/raw/refs/heads/main/UpdateICAura_2_6_2.bin
 
 **Для ESP32-S3 Zero** (окрема збірка):
 
-Перше встановлення https://github.com/pr0ma/icaura/raw/refs/heads/main/SetupICAura_S3_2_6_1.bin
+Перше встановлення https://github.com/pr0ma/icaura/raw/refs/heads/main/SetupICAura_S3_2_6_2.bin
 
-Оновлення https://github.com/pr0ma/icaura/raw/refs/heads/main/UpdateICAura_S3_2_6_1.bin
+Оновлення https://github.com/pr0ma/icaura/raw/refs/heads/main/UpdateICAura_S3_2_6_2.bin
 
 Ця ж збірка підходить для [Wi-Fi логера, вбудованого в інвертор](#-вбудований-в-інвертор-wi-fi-логер-esp32-s3).
 
@@ -120,7 +120,7 @@ Felicity підключається до роз'єму RJ45 **RS232**, а не �
 * **Нічний заряд.** Заряд АКБ від мережі за нічним тарифом.
 * **Сповіщення в Telegram** (з версії 2.6.1, з рівня 1, вкладка «Telegram»). ICAura пише через вашого власного бота: мережа зникла або з'явилась, низький заряд АКБ, АКБ заряджена, аварія інвертора чи BMS, немає зв'язку, перевантаження, відключення за графіком і зміни графіка, підсумок дня. Події та пороги вибираються, є тихі години.
   1. У Telegram відкрийте **@BotFather**, надішліть `/newbot` і скопіюйте токен.
-  2. Відкрийте свого нового бота і натисніть `/start`.
+  2. Відкрийте чат саме зі **своїм новим ботом** (не з @BotFather) і надішліть йому `/start` **текстом**.
   3. У вкладці «Telegram» вставте токен, натисніть «Знайти мій чат», увімкніть сповіщення і натисніть «Зберегти і надіслати тест».
 
   Детальна покрокова інструкція: https://github.com/pr0ma/icaura/blob/main/TELEGRAM.md
